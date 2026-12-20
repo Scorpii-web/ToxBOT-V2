@@ -8,13 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Find project
+      - name: Unzip project
         run: |
-          echo "Rakitra ao amin'ny repo:"
-          ls -R | grep -v '^./.git' | head -60
+          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*')" ]; then
+            Z=$(find . -name '*.zip' -not -path './.git/*' | head -1)
+            echo "Mamoha: $Z"
+            unzip -q "$Z" -d _src
+          fi
           F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -1)
-          if [ -z "$F" ]; then echo "TSY HITA ny settings.gradle.kts ao amin'ny repo"; exit 1; fi
+          if [ -z "$F" ]; then echo "TSY HITA ny projet"; exit 1; fi
           echo "PROJECT_DIR=$(dirname "$F")" >> $GITHUB_ENV
+          echo "Projet: $(dirname "$F")"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
